@@ -1,0 +1,79 @@
+{
+  "solicitacaoId": "bf712aa4-137d-4f6d-9a1e-5c3105392b70",
+  "correlationId": "teste-nfe-1001-plast-nova",
+  "versaoContrato": 1,
+  "dataSolicitacao": "2026-12-10T12:00:00Z",
+  "notaFiscal": {
+    "modelo": "55",
+    "numero": "1001",
+    "serie": "1",
+    "tipoOperacao": "saida",
+    "naturezaOperacao": "Venda",
+    "chaveAcesso": "35261158488593000167550010000010011428490227",
+    "protocoloAutorizacao": "135265144024277",
+    "dataEmissao": "2026-11-26T14:08:48-03:00",
+    "emitente": {
+      "razaoSocial": "ERGON AUTOMATION COMERCIO DE MATERIAIS ELETRICOS E SERVICOS",
+      "cnpj": "58488593000167",
+      "inscricaoEstadual": "151935044116",
+      "endereco": {
+        "logradouro": "SAPARAS",
+        "numero": "273",
+        "bairro": "SAO JOAO CLIMACO",
+        "municipio": "Sao Paulo",
+        "uf": "SP",
+        "cep": "04255110"
+      }
+    },
+    "destinatario": {
+      "razaoSocial": "S.F . VIEIRA SERVICOS EMPRESARIAIS LTDA",
+      "cnpj": "25087137000156",
+      "inscricaoEstadual": "160511076117",
+      "endereco": {
+        "logradouro": "Rua Araras",
+        "numero": "78",
+        "bairro": "Jardim California",
+        "municipio": "Barueri",
+        "uf": "SP",
+        "cep": "06409050"
+      }
+    },
+    "itens": [
+      {
+        "codigo": "QDB",
+        "descricao": "QDB",
+        "ncm": "85371090",
+        "cst": "0101",
+        "cfop": "5101",
+        "unidade": "un",
+        "quantidade": 1.0,
+        "valorUnitario": 4640.84,
+        "valorTotal": 4640.84,
+        "valorIpi": 0.0
+      }
+    ],
+    "totais": {
+      "valorProdutos": 4640.84,
+      "valorFrete": 0.0,
+      "valorSeguro": 0.0,
+      "valorDesconto": 0.0,
+      "valorOutrasDespesas": 0.0,
+      "valorIcms": 0.0,
+      "valorIcmsSt": 0.0,
+      "valorIpi": 0.0,
+      "valorNota": 4640.84
+    },
+    "transporte": {
+      "modalidadeFrete": "1",
+      "quantidadeVolumes": 1
+    },
+    "informacoesComplementares": {
+      "optanteSimplesNacional": true,
+      "tributosAproximados": {
+        "federais": 849.64,
+        "estaduais": 640.43,
+        "fonte": "IBPT/empresometro.com.br ABFB0F"
+      }
+    }
+  }
+}
