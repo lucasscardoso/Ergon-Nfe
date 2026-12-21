@@ -197,7 +197,7 @@ estornado, ISSQN de serviço, referência sigilosa, defensivo e guia de trânsit
 
 | Projeto | Comando | Resultado |
 |---|---|---:|
-| Backend | `mvn -B test` | 78 testes, 0 falhas |
+| Backend | `mvn -B test` | 76 testes, 0 falhas |
 | Motor NF-e | `mvn -B test` | 45 testes, 0 falhas |
 | Frontend | `npm test -- --watch=false --browsers=ChromeHeadless` | 45 testes, 0 falhas |
 | Frontend | `npm run build -- --configuration docker` | sucesso |
