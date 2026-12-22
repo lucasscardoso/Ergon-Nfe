@@ -45,6 +45,7 @@ public class RecuperacaoSolicitacaoService {
         for (Solicitacao solicitacao : abandonadas) {
             solicitacao.atualizarStatus(StatusSolicitacao.AGUARDANDO_REPROCESSAMENTO,
                     "Processamento interrompido; solicitação aguarda reprocessamento controlado");
+            solicitacao.definirProximaRetentativa(Instant.now());
             eventos.save(new Evento(solicitacao.getId(), null,
                     "SOLICITACAO_RECUPERADA", null,
                     "Solicitação abandonada marcada para reprocessamento controlado",

@@ -123,13 +123,17 @@ public class ProcessadorSolicitacaoNfe {
         TProtNFe protocolo = retorno.protocolo();
         if (protocolo == null || protocolo.getInfProt() == null) {
             String motivo = motivoSefaz(retorno.motivo());
-            persistencia.atualizarStatus(solicitacaoInternaId, StatusSolicitacao.PROCESSANDO,
-                    "Lote recebido pela SEFAZ; aguardando conclusão da consulta do recibo");
+            String chaveAcesso = chaveAcessoDe(envelopeAssinado);
+            persistencia.registrarLotePendente(solicitacaoInternaId, retorno.recibo(), chaveAcesso,
+                    "Lote recebido pela SEFAZ; aguardando consulta periódica do recibo");
             persistencia.registrarEvento(solicitacaoInternaId, xml.documentoId(), "LOTE_RECEBIDO_SEFAZ",
-                    retorno.codigo(), motivo, Map.of("ambiente", ambiente.name()));
+                    retorno.codigo(), motivo, Map.of("ambiente", ambiente.name(),
+                            "recibo", retorno.recibo() == null ? "" : retorno.recibo(),
+                            "chaveAcesso", chaveAcesso == null ? "" : chaveAcesso));
             resultados.publicar(solicitacaoId, correlationId, "EM_PROCESSAMENTO", retorno.codigo(),
                     "Lote recebido pela SEFAZ no ambiente " + ambiente.name() + "; " + motivo,
-                    Map.of("documentoId", xml.documentoId().toString(), "ambiente", ambiente.name()));
+                    Map.of("documentoId", xml.documentoId().toString(), "ambiente", ambiente.name(),
+                            "chaveAcesso", chaveAcesso == null ? "" : chaveAcesso));
             log.info("SEFAZ: lote ainda sem protocolo; codigo={}, correlationId={}, solicitacaoId={}",
                     retorno.codigo(), correlationId, solicitacaoId);
             return;
@@ -197,6 +201,19 @@ public class ProcessadorSolicitacaoNfe {
                 .replaceAll("(?<!\\d)(?:\\d[ .()/-]?){10,15}(?!\\d)", "[DADO_NUMERICO]")
                 .replaceAll("[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}", "[EMAIL]");
         return limpo.length() > 300 ? limpo.substring(0, 300) : limpo;
+    }
+
+    private String chaveAcessoDe(br.com.swconsultoria.nfe.schemas.TEnviNFe envelope) {
+        try {
+            if (envelope.getNFe() == null || envelope.getNFe().isEmpty()) return null;
+            String id = envelope.getNFe().get(0).getInfNFe().getId();
+            if (id == null) return null;
+            String digitos = id.replaceAll("\\D", "");
+            return digitos.length() == 44 ? digitos : null;
+        } catch (RuntimeException e) {
+            log.warn("NF-e: não foi possível obter a chave de acesso do envelope para retomada");
+            return null;
+        }
     }
 
     private String motivoSeguro(Exception e) {

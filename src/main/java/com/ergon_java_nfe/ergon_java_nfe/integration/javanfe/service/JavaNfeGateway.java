@@ -148,6 +148,20 @@ public class JavaNfeGateway {
 
     public record ResultadoTransmissao(String codigo, String motivo, TProtNFe protocolo, String recibo) {}
 
+    /** Retoma a consulta de um lote já recebido pela SEFAZ, sem transmitir o XML novamente. */
+    public ResultadoTransmissao consultarRecibo(ConfiguracoesNfe configuracoes, String recibo)
+            throws NfeException {
+        Objects.requireNonNull(configuracoes, "configuracoes");
+        if (recibo == null || recibo.isBlank()) {
+            throw new IllegalArgumentException("O número do recibo é obrigatório");
+        }
+        TRetConsReciNFe consulta = Nfe.consultaRecibo(configuracoes, recibo, DocumentoEnum.NFE);
+        if (consulta == null) throw new NfeException("SEFAZ não retornou resultado para o recibo");
+        TProtNFe protocolo = consulta.getProtNFe() == null || consulta.getProtNFe().isEmpty()
+                ? null : consulta.getProtNFe().get(0);
+        return new ResultadoTransmissao(consulta.getCStat(), consulta.getXMotivo(), protocolo, recibo);
+    }
+
     public TRetConsSitNFe consultarSituacao(ConfiguracoesNfe configuracoes,
                                             String chaveAcesso) throws NfeException {
         Objects.requireNonNull(configuracoes, "configuracoes");

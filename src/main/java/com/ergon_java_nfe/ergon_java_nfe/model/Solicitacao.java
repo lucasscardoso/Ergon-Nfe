@@ -37,6 +37,15 @@ public class Solicitacao {
     @Column(name = "erro", columnDefinition = "TEXT")
     private String erro;
 
+    @Column(length = 30)
+    private String recibo;
+
+    @Column(name = "chave_acesso", length = 44, columnDefinition = "char(44)")
+    private String chaveAcesso;
+
+    @Column(name = "proxima_retentativa_em")
+    private Instant proximaRetentativaEm;
+
     @Column(name = "criado_em", nullable = false, updatable = false)
     private Instant criadoEm;
 
@@ -122,6 +131,18 @@ public class Solicitacao {
         this.erro = erro;
     }
 
+    public String getRecibo() {
+        return recibo;
+    }
+
+    public String getChaveAcesso() {
+        return chaveAcesso;
+    }
+
+    public Instant getProximaRetentativaEm() {
+        return proximaRetentativaEm;
+    }
+
     public Instant getCriadoEm() {
         return criadoEm;
     }
@@ -139,5 +160,28 @@ public class Solicitacao {
     public void atualizarStatus(StatusSolicitacao novoStatus, String erro) {
         this.status = novoStatus;
         this.erro = erro;
+    }
+
+    /** Guarda o lote recebido sem protocolo para retomada periódica pela consulta do recibo. */
+    public void registrarLotePendente(String recibo, String chaveAcesso, String erro) {
+        this.status = StatusSolicitacao.PROCESSANDO;
+        this.recibo = recibo;
+        this.chaveAcesso = chaveAcesso;
+        this.erro = erro;
+    }
+
+    /** Agenda a próxima consulta e contabiliza a tentativa de retomada. */
+    public void agendarRetentativa(Instant proximaRetentativaEm) {
+        this.proximaRetentativaEm = proximaRetentativaEm;
+        this.tentativas = (this.tentativas == null ? 0 : this.tentativas) + 1;
+    }
+
+    /** Define a primeira retentativa sem contabilizar uma tentativa de SEFAZ. */
+    public void definirProximaRetentativa(Instant proximaRetentativaEm) {
+        this.proximaRetentativaEm = proximaRetentativaEm;
+    }
+
+    public void limparAgendamentoRetentativa() {
+        this.proximaRetentativaEm = null;
     }
 }

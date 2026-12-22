@@ -30,6 +30,17 @@ public interface SolicitacaoRepository extends JpaRepository<Solicitacao, UUID> 
     List<Solicitacao> buscarProcessamentosAbandonadosParaAtualizacao(
             @Param("limite") Instant limite);
 
+    @Query(value = """
+            select *
+              from nfe.solicitacoes
+             where status = 'AGUARDANDO_REPROCESSAMENTO'
+               and proxima_retentativa_em is not null
+               and proxima_retentativa_em <= :agora
+             order by proxima_retentativa_em
+             limit 50
+            """, nativeQuery = true)
+    List<Solicitacao> buscarRetentativasVencidas(@Param("agora") Instant agora);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select s from Solicitacao s where s.id = :id")
     Optional<Solicitacao> findByIdForUpdate(@Param("id") UUID id);

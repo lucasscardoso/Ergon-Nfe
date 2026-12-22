@@ -188,6 +188,15 @@ estornado, ISSQN de serviço, referência sigilosa, defensivo e guia de trânsit
   fiscais continuam no JSON já persistido (`dados_fiscais`) e na memória.
 - Cancelamento e emissão usam a mesma configuração de ambiente e o gate de
   transmissão do ambiente. Nenhum cancelamento real foi executado.
+- Retomada de lote sem protocolo (22/12/2026): a V2 do motor adiciona
+  `recibo`, `chave_acesso` e `proxima_retentativa_em` em `nfe.solicitacoes`.
+  Após 1 h em `PROCESSANDO`, a recuperação agenda a primeira consulta; a cada
+  30 min o `RetentativaSefazService` consulta o recibo (ou a chave, quando não
+  há recibo). O mesmo XML não é retransmitido, para evitar duplicidade. Se a
+  SEFAZ devolver autorização/rejeição, o resultado é aplicado normalmente.
+  Após 24 h sem confirmação, a solicitação é encerrada como `ERRO`, código
+  `SEFAZ_INDISPONIVEL`, com a mensagem “Serviço da SEFAZ indisponível...”.
+  Não é usado `CANCELADO`, pois não há autorização/protocolo para cancelar.
 - Produção exige backup, V17 aplicada, inserção manual da sequência real de
   `PRODUCAO`, revisão fiscal, certificado/schemas/IBPT/RabbitMQ/storage e
   `NFE_AMBIENTE=PRODUCAO` nos dois serviços antes de
@@ -197,9 +206,9 @@ estornado, ISSQN de serviço, referência sigilosa, defensivo e guia de trânsit
 
 | Projeto | Comando | Resultado |
 |---|---|---:|
-| Backend | `mvn -B test` | 76 testes, 0 falhas |
-| Motor NF-e | `mvn -B test` | 45 testes, 0 falhas |
-| Frontend | `npm test -- --watch=false --browsers=ChromeHeadless` | 45 testes, 0 falhas |
+| Backend | `mvn -B test` | 77 testes, 0 falhas |
+| Motor NF-e | `mvn -B -Dtest='!ErgonJavaNfeApplicationTests' test` | 47 testes unitários, 0 falhas; `contextLoads` exige PostgreSQL local |
+| Frontend | `npm test -- --watch=false --browsers=ChromeHeadless` | 46 testes, 0 falhas |
 | Frontend | `npm run build -- --configuration docker` | sucesso |
 
 Cobertura de perfis tributários: 7 novos testes de backend (validação,

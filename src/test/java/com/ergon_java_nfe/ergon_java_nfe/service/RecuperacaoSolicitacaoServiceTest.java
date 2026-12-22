@@ -16,6 +16,7 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -47,6 +48,7 @@ class RecuperacaoSolicitacaoServiceTest {
         assertEquals(StatusSolicitacao.AGUARDANDO_REPROCESSAMENTO, solicitacao.getStatus());
         assertEquals("Processamento interrompido; solicitação aguarda reprocessamento controlado",
                 solicitacao.getErro());
+        assertNotNull(solicitacao.getProximaRetentativaEm());
         ArgumentCaptor<Evento> evento = ArgumentCaptor.forClass(Evento.class);
         verify(eventos).save(evento.capture());
         assertEquals("SOLICITACAO_RECUPERADA", evento.getValue().getTipo());

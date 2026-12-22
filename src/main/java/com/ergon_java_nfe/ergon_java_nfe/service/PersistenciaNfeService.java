@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.ObjectMapper;
 
+import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
@@ -69,6 +70,32 @@ public class PersistenciaNfeService {
         Solicitacao solicitacao = solicitacoes.findByIdForUpdate(solicitacaoInternaId)
                 .orElseThrow(() -> new SolicitacaoNaoEncontradaException(solicitacaoInternaId));
         solicitacao.atualizarStatus(status, erro);
+        return solicitacao;
+    }
+
+    @Transactional
+    public Solicitacao registrarLotePendente(UUID solicitacaoInternaId, String recibo,
+                                             String chaveAcesso, String erro) {
+        Solicitacao solicitacao = solicitacoes.findByIdForUpdate(solicitacaoInternaId)
+                .orElseThrow(() -> new SolicitacaoNaoEncontradaException(solicitacaoInternaId));
+        solicitacao.registrarLotePendente(recibo, chaveAcesso, erro);
+        return solicitacao;
+    }
+
+    @Transactional
+    public Solicitacao agendarRetentativa(UUID solicitacaoInternaId, Instant proximaRetentativaEm) {
+        Solicitacao solicitacao = solicitacoes.findByIdForUpdate(solicitacaoInternaId)
+                .orElseThrow(() -> new SolicitacaoNaoEncontradaException(solicitacaoInternaId));
+        solicitacao.agendarRetentativa(proximaRetentativaEm);
+        return solicitacao;
+    }
+
+    @Transactional
+    public Solicitacao encerrarSemConfirmacao(UUID solicitacaoInternaId, String erro) {
+        Solicitacao solicitacao = solicitacoes.findByIdForUpdate(solicitacaoInternaId)
+                .orElseThrow(() -> new SolicitacaoNaoEncontradaException(solicitacaoInternaId));
+        solicitacao.atualizarStatus(StatusSolicitacao.FALHA, erro);
+        solicitacao.limparAgendamentoRetentativa();
         return solicitacao;
     }
 

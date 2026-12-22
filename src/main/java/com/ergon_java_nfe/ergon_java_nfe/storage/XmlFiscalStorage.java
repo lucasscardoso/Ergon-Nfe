@@ -76,6 +76,21 @@ public class XmlFiscalStorage {
         return referenciaRelativa(raizReal, destino);
     }
 
+    /** Lê um XML previamente armazenado, confinado à raiz configurada. */
+    public String ler(String referencia) throws IOException {
+        if (referencia == null || referencia.isBlank()) {
+            throw new IllegalArgumentException("A referência do XML é obrigatória");
+        }
+        Path destino = raizConfigurada.resolve(referencia).normalize();
+        if (!destino.startsWith(raizConfigurada)) {
+            throw new IOException("Caminho de armazenamento XML inválido");
+        }
+        if (!Files.isRegularFile(destino)) {
+            throw new IOException("XML fiscal não encontrado no armazenamento");
+        }
+        return Files.readString(destino, StandardCharsets.UTF_8);
+    }
+
     private String referenciaRelativa(Path raizReal, Path destino) {
         return raizReal.relativize(destino).toString().replace('\\', '/');
     }
